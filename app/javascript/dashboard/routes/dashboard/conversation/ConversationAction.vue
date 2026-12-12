@@ -10,6 +10,7 @@ import { CONVERSATION_PRIORITY } from '../../../../shared/constants/messages';
 import { CONVERSATION_EVENTS } from '../../../helper/AnalyticsHelper/events';
 import { useTrack } from 'dashboard/composables';
 import NextButton from 'dashboard/components-next/button/Button.vue';
+import SugerenciaProductos from './SugerenciaProductos.vue';
 
 export default {
   components: {
@@ -17,6 +18,7 @@ export default {
     MultiselectDropdown,
     ConversationLabels,
     NextButton,
+    SugerenciaProductos,
   },
   props: {
     conversationId: {
@@ -297,6 +299,10 @@ export default {
         "
         @select="onClickAssignPriority"
       />
+    </div>
+    <div>
+      <ContactDetailsItem compact :title="'Sugerencia'" />
+      <SugerenciaProductos :conversation-id="conversationId" />
     </div>
     <ContactDetailsItem
       compact

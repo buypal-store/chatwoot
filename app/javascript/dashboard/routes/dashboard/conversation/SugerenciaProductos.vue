@@ -79,7 +79,7 @@ watch(
     >
       <div class="flex items-center justify-between w-full min-w-0">
         <span class="text-sm text-n-slate-12">
-          {{ 'Pidió y no tenemos' }}
+          {{ 'Producto' }}
         </span>
         <span
           v-if="cargadoDe === conversationId && registros.length"

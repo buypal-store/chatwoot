@@ -7,7 +7,15 @@ DeviseTokenAuth.setup do |config|
 
   # By default, users will need to re-authenticate after 2 weeks. This setting
   # determines how long tokens will remain valid after they are issued.
-  config.token_lifespan = 2.months
+  # Buypal (Wendy 29/12): 63 días fijos en vez de "2.months". Con una sola sesión
+  # por usuario (max_number_of_devices = 1) se conserva la que vence más tarde, y
+  # "2.months" es de calendario: el 29, 30 y 31 de diciembre vencen todos el 28 de
+  # febrero. La sesión nueva de la mañana vencía antes que la de la tarde anterior
+  # y se borraba al instante: aceptaba la clave y devolvía al login.
+  # Con días fijos, una sesión nueva siempre vence después que cualquier anterior.
+  # No bajar este número sin vaciar antes las sesiones guardadas (users.tokens):
+  # las nuevas vencerían antes que las viejas y nadie podría entrar.
+  config.token_lifespan = 63.days
 
   # By default, old tokens are not invalidated when password is changed.
   # Enable this option if you want to make passwords updates to logout other devices.

@@ -1,0 +1,73 @@
+# Buypal: candado del incidente del 29/12/2026 (Chatwoot no dejaba ingresar del 29 al 31
+# de diciembre). Corre una sola prueba: la sesión nueva siempre reemplaza a la anterior.
+# No construye imágenes, no usa claves y no toca producción.
+# Si sale en rojo, NO promover esa rama: nadie podría ingresar en ciertas fechas.
+name: Candado sesion unica
+
+permissions:
+  contents: read
+
+on:
+  push:
+    paths:
+      - 'config/initializers/devise_token_auth.rb'
+      - 'app/models/user.rb'
+      - 'Gemfile.lock'
+      - 'spec/models/buypal_sesion_unica_spec.rb'
+      - '.github/workflows/buypal-candado-sesion.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: candado-sesion-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  candado:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ''
+          POSTGRES_DB: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --mount type=tmpfs,destination=/var/lib/postgresql/data
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:alpine
+        ports:
+          - 6379:6379
+        options: --entrypoint redis-server
+
+    env:
+      RAILS_ENV: test
+      POSTGRES_HOST: localhost
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Crear la base de pruebas
+        run: bundle exec rake db:create
+
+      - name: Extension pgvector
+        run: |
+          PGPASSWORD="" psql -h localhost -U postgres -d chatwoot_test -c "CREATE EXTENSION IF NOT EXISTS vector;"
+
+      - name: Cargar el esquema
+        run: bundle exec rake db:schema:load
+
+      - name: Candado de sesion unica
+        run: bundle exec rspec spec/models/buypal_sesion_unica_spec.rb --format documentation
